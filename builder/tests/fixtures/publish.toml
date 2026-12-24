@@ -1,0 +1,5 @@
+[sites]
+elryan = "test"
+
+[exclude]
+globs = ["*/5 - Journals/*"]
