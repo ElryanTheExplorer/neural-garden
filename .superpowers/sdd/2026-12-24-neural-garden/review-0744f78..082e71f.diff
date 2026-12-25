@@ -1,0 +1,181 @@
+# Review package: 0744f78..082e71f
+
+## Commits
+082e71f fix: keyboard-accessible panel links, Unicode-aware slugify, dialog role
+
+## Files changed
+ site/js/markdown.js | 11 ++++++++++-
+ site/js/panels.js   | 14 +++++++++-----
+ 2 files changed, 19 insertions(+), 6 deletions(-)
+
+## Diff
+diff --git a/site/js/markdown.js b/site/js/markdown.js
+index b780440..3e55198 100644
+--- a/site/js/markdown.js
++++ b/site/js/markdown.js
+@@ -1,43 +1,52 @@
+ // Minimal markdown renderer. Builds DOM nodes only (no innerHTML) so vault content can't inject markup.
+ 
+ const INLINE = /!\[\[([^\]]*)\]\]|\[\[([^\]|]+)(?:\|([^\]]*))?\]\]|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`/g;
+ 
+ /** Slug used to match wikilink text to a note slug. */
+ export function slugify(s) {
+-  return String(s).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
++  return String(s).trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+ }
+ 
+ /** Only http(s)/mailto links are made clickable. */
+ function safeUrl(u) { return /^(https?:|mailto:)/i.test(u) ? u : null; }
+ 
+ /** External links in markdown text: [{text, url}] */
+ export function extractLinks(text) {
+   const out = [];
+   const re = /(?<!!)\[([^\]]+)\]\(([^)\s]+)\)/g;
+   let m;
+   while ((m = re.exec(text || ''))) { const u = safeUrl(m[2]); if (u) out.push({ text: m[1], url: u }); }
+   return out;
+ }
+ 
++/** Make a click-only <a> keyboard reachable and activatable. */
++export function makeButton(a) {
++  a.tabIndex = 0;
++  a.setAttribute('role', 'button');
++  a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); a.click(); } });
++  return a;
++}
++
+ function appendInline(parent, text, onLinkClick) {
+   let last = 0, m;
+   INLINE.lastIndex = 0;
+   while ((m = INLINE.exec(text))) {
+     if (m.index > last) parent.append(document.createTextNode(text.slice(last, m.index)));
+     last = m.index + m[0].length;
+     if (m[1] !== undefined) { // ![[embed]] -> plain text
+       parent.append(document.createTextNode(m[1].split('|')[0]));
+     } else if (m[2] !== undefined) { // wikilink
+       const target = m[2].trim();
+       const a = document.createElement('a');
+       a.className = 'wikilink';
++      makeButton(a);
+       a.textContent = (m[3] || target).trim();
+       a.addEventListener('click', (e) => { e.preventDefault(); if (onLinkClick) onLinkClick(slugify(target.split('#')[0]), target); });
+       parent.append(a);
+     } else if (m[4] !== undefined) { // external link
+       const url = safeUrl(m[5]);
+       if (url) {
+         const a = document.createElement('a');
+         a.textContent = m[4]; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+         parent.append(a);
+       } else parent.append(document.createTextNode(m[4]));
+diff --git a/site/js/panels.js b/site/js/panels.js
+index 68dcfd7..4c4aeb5 100644
+--- a/site/js/panels.js
++++ b/site/js/panels.js
+@@ -1,12 +1,12 @@
+ // Floating three-column content panels. DOM building only (no innerHTML).
+-import { renderMarkdown, extractLinks, slugify } from './markdown.js';
++import { renderMarkdown, extractLinks, slugify, makeButton } from './markdown.js';
+ 
+ const SVG_NS = 'http://www.w3.org/2000/svg';
+ const PANEL_W = 700;
+ const GAP = 30;
+ const STACK_OFFSET = 40;
+ 
+ function el(tag, cls, text) {
+   const e = document.createElement(tag);
+   if (cls) e.className = cls;
+   if (text !== undefined) e.textContent = text;
+@@ -27,41 +27,45 @@ export class PanelManager {
+     this.svg.setAttribute('class', 'tether');
+     root.appendChild(this.svg);
+     this.setGraph(graph || { nodes: [], edges: [] });
+   }
+ 
+   setGraph(graph) {
+     this.nodes = graph.nodes || [];
+     this.byId = new Map(this.nodes.map((n) => [n.id, n]));
+     this.bySlug = new Map();
+     for (const n of this.nodes) {
+-      this.bySlug.set(slugify(n.slug || n.id), n);
+-      if (n.title) this.bySlug.set(slugify(n.title), n);
++      for (const k of [n.slug || n.id, n.title]) {
++        const s = k && slugify(k);
++        if (s) this.bySlug.set(s, n); // skip empty slugs so they never match arbitrarily
++      }
+     }
+     this.out = new Map(); this.in = new Map();
+     for (const e of graph.edges || []) {
+       const s = idOf(e.source), t = idOf(e.target);
+       if (!this.out.has(s)) this.out.set(s, []);
+       if (!this.in.has(t)) this.in.set(t, []);
+       this.out.get(s).push(t); this.in.get(t).push(s);
+     }
+   }
+ 
+   getOpenPanels() { return [...this.panels.values()]; }
+ 
+   openPanel(node, anchorX, anchorY) {
+     for (const p of this.panels.values()) { // already open: bring to front
+       if (p.nodeId === node.id) { this._front(p); return p; }
+     }
+     const id = 'panel-' + (++this.seq);
+     const element = el('div', 'panel');
+     element.dataset.panelId = id;
++    element.setAttribute('role', 'dialog');
++    element.setAttribute('aria-label', node.title || node.id);
+     const panel = { id, nodeId: node.id, element, anchorX, anchorY, side: 'right' };
+ 
+     const close = el('button', 'panel-close', '\u00d7');
+     close.setAttribute('aria-label', 'Close');
+     close.addEventListener('click', () => this.closePanel(id));
+     element.append(this._left(node, anchorX, anchorY), this._center(node, panel), this._right(node), close);
+ 
+     this.root.appendChild(element);
+     this._place(panel);
+     this._front(panel);
+@@ -90,21 +94,21 @@ export class PanelManager {
+   _openByNode(target, from) {
+     this.openPanel(target, from.anchorX + 300, from.anchorY);
+   }
+ 
+   _neighbors(node) {
+     const ids = new Set([...(this.out.get(node.id) || []), ...(this.in.get(node.id) || [])]);
+     return [...ids].map((i) => this.byId.get(i)).filter(Boolean);
+   }
+ 
+   _linkTo(target, from, cls) {
+-    const a = el('a', cls, target.title || target.id);
++    const a = makeButton(el('a', cls, target.title || target.id));
+     a.addEventListener('click', (e) => { e.preventDefault(); this._openByNode(target, from); });
+     return a;
+   }
+ 
+   _left(node, ax, ay) {
+     const col = el('div', 'panel-left');
+     col.append(el('h4', null, 'Neighbourhood'));
+     const nbs = this._neighbors(node);
+     const W = 120, H = 100, cx = W / 2, cy = H / 2;
+     const svg = document.createElementNS(SVG_NS, 'svg');
+@@ -165,21 +169,21 @@ export class PanelManager {
+       li.append(a); ul.append(li);
+     }
+     if (!links.length) ul.append(el('li', null, 'None'));
+     col.append(ul);
+ 
+     col.append(el('h4', null, 'Cited In'));
+     const bl = el('ul', 'nb-list');
+     const back = (this.in.get(node.id) || []).map((i) => this.byId.get(i)).filter(Boolean);
+     for (const n of back) {
+       const li = el('li');
+-      const a = el('a', null, n.title || n.id);
++      const a = makeButton(el('a', null, n.title || n.id));
+       a.addEventListener('click', (e) => {
+         e.preventDefault();
+         const p = [...this.panels.values()].find((x) => x.nodeId === node.id);
+         this._openByNode(n, p || { anchorX: 0, anchorY: 0 });
+       });
+       li.append(a); bl.append(li);
+     }
+     if (!back.length) bl.append(el('li', null, 'None'));
+     col.append(bl);
+     return col;

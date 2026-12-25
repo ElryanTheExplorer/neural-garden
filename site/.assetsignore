@@ -1,0 +1,2 @@
+# Never upload the unfiltered vault graph (wrangler reads this from the assets directory)
+graph-private*.json
