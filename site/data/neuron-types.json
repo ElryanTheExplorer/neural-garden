@@ -1,0 +1,72 @@
+{
+  "pyramidal": {
+    "name": "Pyramidal Cell",
+    "description": "A principal cortical neuron with a triangular soma, a single thick apical dendrite ascending toward the pial surface, and a skirt of basal dendrites. Its long axon projects out of the local circuit, making it the brain's main long-range broadcaster. Here it marks notes that bridge otherwise separate regions of the graph.",
+    "layer": "Cortical Layers II/III and V",
+    "neurotransmitter": "Glutamate (excitatory)",
+    "firingPattern": "Regular spiking (adapting)",
+    "synapticInputs": "~10,000",
+    "color": "#c97b4a",
+    "classificationRule": "Betweenness centrality in the top 15% of the graph (a bridge between clusters)."
+  },
+  "purkinje": {
+    "name": "Purkinje Cell",
+    "description": "A large cerebellar neuron whose flat, fan-shaped dendritic tree is among the most elaborate in the nervous system, receiving input from up to ~200,000 parallel-fibre synapses. Mapped here by morphology and integrative role (many inputs converging onto one cell), not by transmitter: Purkinje cells are in fact GABAergic.",
+    "layer": "Cerebellar Purkinje cell layer (between molecular and granular layers)",
+    "neurotransmitter": "GABA (inhibitory)",
+    "firingPattern": "Simple spikes (tonic, 50-100 Hz) plus climbing-fibre complex spikes",
+    "synapticInputs": "~200,000",
+    "color": "#8b7ec9",
+    "classificationRule": "Fan-in ratio >= 3.0 and at least 5 incoming links (an integrator of many sources)."
+  },
+  "stellate": {
+    "name": "Stellate Cell",
+    "description": "A small interneuron with a roughly star-shaped arrangement of short, radiating dendrites and a local axon. It stays inside its own neighbourhood, wiring tightly connected local groups.",
+    "layer": "Cerebellar molecular layer / cortical layer IV (spiny stellate)",
+    "neurotransmitter": "GABA (inhibitory) in cerebellum; glutamate (excitatory) for cortical spiny stellate",
+    "firingPattern": "Regular or fast spiking, local",
+    "synapticInputs": "~1,000-5,000",
+    "color": "#7eb8a0",
+    "classificationRule": "Clustering coefficient in the top 25% and all neighbours share a top-level tag (a tight local cluster)."
+  },
+  "basket": {
+    "name": "Basket Cell",
+    "description": "An interneuron with a long, mostly transverse axon whose collaterals wrap around the somata of target cells in basket-like terminals. It exerts powerful perisomatic inhibition and sculpts the activity of its targets.",
+    "layer": "Cerebellar molecular layer (lower); cortical layers II-VI (large basket cells)",
+    "neurotransmitter": "GABA (inhibitory)",
+    "firingPattern": "Fast spiking (parvalbumin-positive in cortex)",
+    "synapticInputs": "~2,000-6,000",
+    "color": "#bf5a7a",
+    "classificationRule": "Has at least one outgoing inhibitory edge."
+  },
+  "sensory": {
+    "name": "Sensory Neuron (DRG)",
+    "description": "A dorsal root ganglion cell is pseudounipolar: its soma sits off to the side on a single short stem that forks in a T-junction into a peripheral process and a central process, so signals bypass the soma. It carries information from the outside world into the nervous system.",
+    "layer": "Dorsal root ganglion (peripheral nervous system)",
+    "neurotransmitter": "Glutamate (excitatory); some peptides such as substance P",
+    "firingPattern": "Tonic or rapidly adapting, stimulus-dependent",
+    "synapticInputs": "Few (receives sensory transduction, not synaptic input)",
+    "color": "#5a8fbf",
+    "classificationRule": "No incoming links and tagged external, photo, datasheet or reference (a note that brings in outside information)."
+  },
+  "motor": {
+    "name": "Motor Neuron",
+    "description": "A large multipolar spinal or cortical output cell with a big soma, many dendrites and one long myelinated axon that ends on muscle at the neuromuscular junction. It translates integrated signals into action.",
+    "layer": "Ventral horn of spinal cord (alpha motor neuron); cortical layer V (upper motor neuron)",
+    "neurotransmitter": "Acetylcholine at the muscle (excitatory); glutamate for upper motor neurons",
+    "firingPattern": "Regular, rate-coded tonic firing",
+    "synapticInputs": "~10,000",
+    "color": "#c9a84a",
+    "classificationRule": "Links out to two or more external URLs (a note that acts on the outside world)."
+  },
+  "granule": {
+    "name": "Granule Cell",
+    "description": "A very small, numerous neuron with a tiny round soma, a few short claw-ended dendrites and an ascending axon that splits in a T into parallel fibres. Granule cells are the cerebellum's most abundant neuron and the default, ordinary building block here.",
+    "layer": "Cerebellar granular layer; dentate gyrus granule cell layer",
+    "neurotransmitter": "Glutamate (excitatory)",
+    "firingPattern": "Sparse, high-frequency bursts",
+    "synapticInputs": "Few (~4 dendritic claws)",
+    "color": "#9a9a9a",
+    "classificationRule": "Default when no other rule matches."
+  }
+}
