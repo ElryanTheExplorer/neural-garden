@@ -4,7 +4,7 @@ const INLINE = /!\[\[([^\]]*)\]\]|\[\[([^\]|]+)(?:\|([^\]]*))?\]\]|\[([^\]]+)\]\
 
 /** Slug used to match wikilink text to a note slug. */
 export function slugify(s) {
-  return String(s).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return String(s).trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
 }
 
 /** Only http(s)/mailto links are made clickable. */
@@ -19,6 +19,14 @@ export function extractLinks(text) {
   return out;
 }
 
+/** Make a click-only <a> keyboard reachable and activatable. */
+export function makeButton(a) {
+  a.tabIndex = 0;
+  a.setAttribute('role', 'button');
+  a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); a.click(); } });
+  return a;
+}
+
 function appendInline(parent, text, onLinkClick) {
   let last = 0, m;
   INLINE.lastIndex = 0;
@@ -31,6 +39,7 @@ function appendInline(parent, text, onLinkClick) {
       const target = m[2].trim();
       const a = document.createElement('a');
       a.className = 'wikilink';
+      makeButton(a);
       a.textContent = (m[3] || target).trim();
       a.addEventListener('click', (e) => { e.preventDefault(); if (onLinkClick) onLinkClick(slugify(target.split('#')[0]), target); });
       parent.append(a);

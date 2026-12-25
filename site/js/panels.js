@@ -1,5 +1,5 @@
 // Floating three-column content panels. DOM building only (no innerHTML).
-import { renderMarkdown, extractLinks, slugify } from './markdown.js';
+import { renderMarkdown, extractLinks, slugify, makeButton } from './markdown.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PANEL_W = 700;
@@ -34,8 +34,10 @@ export class PanelManager {
     this.byId = new Map(this.nodes.map((n) => [n.id, n]));
     this.bySlug = new Map();
     for (const n of this.nodes) {
-      this.bySlug.set(slugify(n.slug || n.id), n);
-      if (n.title) this.bySlug.set(slugify(n.title), n);
+      for (const k of [n.slug || n.id, n.title]) {
+        const s = k && slugify(k);
+        if (s) this.bySlug.set(s, n); // skip empty slugs so they never match arbitrarily
+      }
     }
     this.out = new Map(); this.in = new Map();
     for (const e of graph.edges || []) {
@@ -55,6 +57,8 @@ export class PanelManager {
     const id = 'panel-' + (++this.seq);
     const element = el('div', 'panel');
     element.dataset.panelId = id;
+    element.setAttribute('role', 'dialog');
+    element.setAttribute('aria-label', node.title || node.id);
     const panel = { id, nodeId: node.id, element, anchorX, anchorY, side: 'right' };
 
     const close = el('button', 'panel-close', '\u00d7');
@@ -97,7 +101,7 @@ export class PanelManager {
   }
 
   _linkTo(target, from, cls) {
-    const a = el('a', cls, target.title || target.id);
+    const a = makeButton(el('a', cls, target.title || target.id));
     a.addEventListener('click', (e) => { e.preventDefault(); this._openByNode(target, from); });
     return a;
   }
@@ -172,7 +176,7 @@ export class PanelManager {
     const back = (this.in.get(node.id) || []).map((i) => this.byId.get(i)).filter(Boolean);
     for (const n of back) {
       const li = el('li');
-      const a = el('a', null, n.title || n.id);
+      const a = makeButton(el('a', null, n.title || n.id));
       a.addEventListener('click', (e) => {
         e.preventDefault();
         const p = [...this.panels.values()].find((x) => x.nodeId === node.id);
