@@ -18,8 +18,11 @@ export class PanelManager {
   /**
    * root: #panels element. opts: { graph: {nodes, edges}, colorFor(node) }
    */
-  constructor(root, { graph, colorFor } = {}) {
+  constructor(root, { graph, colorFor, onOpen, onClose, onCloseAll } = {}) {
     this.root = root;
+    // Hooks: onOpen(node, {fromNodeId}) fires for newly opened panels (fromNodeId set when opened via a link).
+    this.onOpen = onOpen; this.onClose = onClose; this.onCloseAll = onCloseAll;
+    this._linkFrom = null;
     this.colorFor = colorFor || (() => '#9a9a9a');
     this.panels = new Map(); // id -> Panel
     this.seq = 0;
@@ -71,6 +74,9 @@ export class PanelManager {
     this._front(panel);
     this.panels.set(id, panel);
     this._drawTethers();
+    const fromNodeId = this._linkFrom;
+    this._linkFrom = null;
+    if (this.onOpen) this.onOpen(node, { fromNodeId });
     return panel;
   }
 
@@ -80,19 +86,22 @@ export class PanelManager {
     p.element.remove();
     this.panels.delete(panelId);
     this._drawTethers();
+    if (this.onClose) this.onClose(p.nodeId);
   }
 
   closeAll() {
     for (const p of this.panels.values()) p.element.remove();
     this.panels.clear();
     this._drawTethers();
+    if (this.onCloseAll) this.onCloseAll();
   }
 
   // ---- internals ----
   _front(p) { this.root.appendChild(p.element); }
 
   _openByNode(target, from) {
-    this.openPanel(target, from.anchorX + 300, from.anchorY);
+    this._linkFrom = from.nodeId || null;
+    try { this.openPanel(target, from.anchorX + 300, from.anchorY); } finally { this._linkFrom = null; }
   }
 
   _neighbors(node) {
@@ -136,7 +145,7 @@ export class PanelManager {
     // `from` is the live panel object, resolved lazily so anchors are current
     for (const n of nbs) {
       const li = el('li');
-      li.append(this._linkTo(n, { get anchorX() { return ax; }, get anchorY() { return ay; } }));
+      li.append(this._linkTo(n, { nodeId: node.id, get anchorX() { return ax; }, get anchorY() { return ay; } }));
       ul.append(li);
     }
     if (!nbs.length) ul.append(el('li', null, 'No connections'));
