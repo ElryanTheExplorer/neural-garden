@@ -53,12 +53,18 @@ export class Tooltip {
     if (neighbors.length) {
       const list = div('tt-links');
       list.style.marginTop = '4px';
-      for (const nb of neighbors) {
+      const MAX_LINKS = 8;
+      for (const nb of neighbors.slice(0, MAX_LINKS)) {
         const line = div('tt-link');
         const dot = document.createElement('span');
         dot.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${nb._color || (this.types[nb.neuronType] || {}).color || '#9a9a9a'}`;
         line.append(dot, document.createTextNode(nb.title || nb.id));
         list.append(line);
+      }
+      if (neighbors.length > MAX_LINKS) {
+        const more = div('tt-more', `+${neighbors.length - MAX_LINKS} more`);
+        more.style.cssText = 'color:var(--muted);font-size:11px;margin-top:2px';
+        list.append(more);
       }
       g.append(list);
     }
@@ -69,6 +75,8 @@ export class Tooltip {
     el.append(hint);
 
     el.style.maxWidth = '300px';
+    el.style.maxHeight = 'calc(100vh - 8px)';
+    el.style.overflowY = 'auto';
     el.hidden = false;
     this.visible = true;
     this.move(screenX, screenY);

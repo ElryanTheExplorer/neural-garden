@@ -16,7 +16,9 @@ async function main() {
   const canvas = new Canvas(container, renderer);
   let graph;
   try {
-    const [res] = await Promise.all([fetch('data/graph.json'), renderer.loadSprites(), tooltip.load()]);
+    // Sprite/type-info failures are non-fatal: the canvas falls back to circles.
+    const sprites = renderer.loadSprites().catch((err) => console.error('Sprite load failed; using circles:', err));
+    const [res] = await Promise.all([fetch('data/graph.json'), sprites, tooltip.load()]);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     graph = await res.json();
   } catch (err) {
