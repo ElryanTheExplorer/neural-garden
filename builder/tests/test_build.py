@@ -107,3 +107,10 @@ def test_missing_publish_py_fails_clearly(tmp_path):
     with pytest.raises(SystemExit):
         main(["--vault", str(FIXTURE_PATH), "--site", "elryan", "--out", str(tmp_path / "o.json"),
               "--publish-py", str(missing)])
+
+
+def test_build_main_writes_metrics_and_types(tmp_path):
+    out = tmp_path / "g.json"
+    main(["--vault", str(FIXTURE_PATH), "--site", "elryan", "--out", str(out)])
+    g = json.loads(out.read_text())
+    assert all("metrics" in n and "neuronType" in n for n in g["nodes"])

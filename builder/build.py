@@ -10,6 +10,10 @@ import argparse, importlib.util, json, re, sys, tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from metrics import compute_metrics  # noqa: E402
+from classify import classify_neurons  # noqa: E402
+
 PUBLISH_PY = Path("/media/elryan/The Arxives/Private/Documents/Zettelkasten/.publish/publish.py")
 
 INHIBITORY_TAGS = {"anti-pattern", "failed", "warning"}
@@ -118,6 +122,11 @@ def build_graph(vault_path, site: str, private: bool = False, publish_py=PUBLISH
                      "nodeCount": len(nodes), "edgeCount": len(out_edges)}}
 
 
+def enrich(graph: dict) -> dict:
+    """Metrics + neuron types, computed independently per graph (public vs private)."""
+    return classify_neurons(compute_metrics(graph))
+
+
 def write_json(path, graph):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -134,11 +143,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not Path(a.publish_py).is_file():
         sys.exit(f"error: publish.py not found at {a.publish_py} (use --publish-py)")
-    g = build_graph(a.vault, a.site, publish_py=a.publish_py)
+    g = enrich(build_graph(a.vault, a.site, publish_py=a.publish_py))
     write_json(a.out, g)
     print(f"{a.out}: {g['meta']['nodeCount']} nodes, {g['meta']['edgeCount']} edges")
     if a.private:
-        p = build_graph(a.vault, a.site, private=True, publish_py=a.publish_py)
+        p = enrich(build_graph(a.vault, a.site, private=True, publish_py=a.publish_py))
         write_json(a.private, p)
         print(f"{a.private}: {p['meta']['nodeCount']} nodes, {p['meta']['edgeCount']} edges")
 
