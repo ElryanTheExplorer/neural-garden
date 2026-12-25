@@ -52,9 +52,18 @@ export class Canvas {
 
   /** Centre the view on graph-space point (x, y). */
   panTo(x, y) {
+    // Snap any in-flight zoom to its final scale so zoomTo() then panTo() lands on the target zoom.
+    if (this.zoomTarget) { this.t.k = this.zoomTarget.k; this.zoomTarget = null; }
     this.t.x = this.w / 2 - x * this.t.k;
     this.t.y = this.h / 2 - y * this.t.k;
-    this.zoomTarget = null;
+    this.dirty = true;
+  }
+
+  /** Show a load-failure message in place of the graph. */
+  showError(message) {
+    if (this.sim) this.sim.stop();
+    this.nodes = []; this.edges = []; this.hovered = null;
+    if (this.emptyEl) { this.emptyEl.hidden = false; this.emptyEl.textContent = message; }
     this.dirty = true;
   }
 

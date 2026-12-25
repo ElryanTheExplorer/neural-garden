@@ -10,7 +10,8 @@ async function main() {
     graph = await res.json();
   } catch (err) {
     console.error('Failed to load data/graph.json:', err);
-    graph = { nodes: [], edges: [] };
+    canvas.showError('Could not load graph data.');
+    return;
   }
   canvas.loadGraph(graph);
   // Placeholder handlers; Tasks 5-7 replace these.
