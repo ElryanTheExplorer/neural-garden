@@ -17,9 +17,12 @@ MODULATORY_TAGS = {"technique", "skill"}
 EXTERNAL_URL = re.compile(r"\[[^\]]*\]\((https?://[^)\s]+)\)")
 
 
-def load_publish(vault_path: Path):
+def load_publish(vault_path: Path, publish_py: Path = PUBLISH_PY):
     """Import a fresh copy of publish.py bound to vault_path's rules (it reads globals at import)."""
-    spec = importlib.util.spec_from_file_location("_vault_publish", PUBLISH_PY)
+    publish_py = Path(publish_py)
+    if not publish_py.is_file():
+        raise FileNotFoundError(f"publish.py not found at {publish_py} (use --publish-py)")
+    spec = importlib.util.spec_from_file_location("_vault_publish", publish_py)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)  # evaluates against the real vault's toml; overridden below
     rules = tomllib.loads((vault_path / "publish.toml").read_text(encoding="utf-8")) \
@@ -54,9 +57,9 @@ def edge_type(src_tags, dst_tags) -> str:
     return "excitatory"
 
 
-def build_graph(vault_path, site: str, private: bool = False) -> dict:
+def build_graph(vault_path, site: str, private: bool = False, publish_py=PUBLISH_PY) -> dict:
     vault_path = Path(vault_path).resolve()
-    pub = load_publish(vault_path)
+    pub = load_publish(vault_path, publish_py)
     v = pub.Vault()
     if private:  # full vault, publish filter skipped
         keep = sorted(r for r in v.notes if r.endswith(".md"))
@@ -74,11 +77,13 @@ def build_graph(vault_path, site: str, private: bool = False) -> dict:
         ids[r] = nid
 
     def rewrite(m, tgt):
-        target, alias = m.group(2), m.group(4)
+        bang, target, alias = m.group(1), m.group(2), m.group(4)
         if tgt and not tgt.endswith(".md"):  # attachment
             return (alias or "") if pub.excluded(tgt) else m.group(0)
         if tgt in keep_set:
             return m.group(0)
+        if bang:  # embed of an unpublished note: strip entirely
+            return ""
         return alias or Path(target).name  # unpublished note: plain text, no link
 
     nodes, edges, seen = [], [], set()
@@ -124,13 +129,16 @@ def main(argv=None):
     ap.add_argument("--vault", required=True)
     ap.add_argument("--site", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--publish-py", default=str(PUBLISH_PY), help="path to the vault's publish.py")
     ap.add_argument("--private", help="also write the full-vault graph (no publish filter) to this path")
     a = ap.parse_args(argv)
-    g = build_graph(a.vault, a.site)
+    if not Path(a.publish_py).is_file():
+        sys.exit(f"error: publish.py not found at {a.publish_py} (use --publish-py)")
+    g = build_graph(a.vault, a.site, publish_py=a.publish_py)
     write_json(a.out, g)
     print(f"{a.out}: {g['meta']['nodeCount']} nodes, {g['meta']['edgeCount']} edges")
     if a.private:
-        p = build_graph(a.vault, a.site, private=True)
+        p = build_graph(a.vault, a.site, private=True, publish_py=a.publish_py)
         write_json(a.private, p)
         print(f"{a.private}: {p['meta']['nodeCount']} nodes, {p['meta']['edgeCount']} edges")
 

@@ -89,3 +89,21 @@ def test_cli_writes_both_files(tmp_path):
     main(["--vault", str(FIXTURE_PATH), "--site", "elryan", "--out", str(out), "--private", str(priv)])
     assert json.loads(out.read_text())["meta"]["nodeCount"] == 4
     assert json.loads(priv.read_text())["meta"]["nodeCount"] > 4
+
+
+def test_embed_of_unpublished_note_stripped_entirely():
+    alpha = node(build_graph(FIXTURE_PATH, "elryan"), "alpha")
+    assert "![[" not in alpha["content"]
+    assert "!private" not in alpha["content"]
+    assert "Embedded:  end." in alpha["content"]
+    assert "![[private]]" in node(build_graph(FIXTURE_PATH, "elryan", private=True), "alpha")["content"]
+
+
+def test_missing_publish_py_fails_clearly(tmp_path):
+    import pytest
+    missing = tmp_path / "nope.py"
+    with pytest.raises(FileNotFoundError, match="--publish-py"):
+        build_graph(FIXTURE_PATH, "elryan", publish_py=missing)
+    with pytest.raises(SystemExit):
+        main(["--vault", str(FIXTURE_PATH), "--site", "elryan", "--out", str(tmp_path / "o.json"),
+              "--publish-py", str(missing)])
