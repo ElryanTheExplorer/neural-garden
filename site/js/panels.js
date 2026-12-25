@@ -5,6 +5,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const PANEL_W = 700;
 const GAP = 30;
 const STACK_OFFSET = 40;
+const TRAIL_RESERVE = 140; // bottom space kept clear for the trail bar (max ~100px rows + padding)
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -209,7 +210,7 @@ export class PanelManager {
     left = Math.max(10, Math.min(left, vw - w - 10));
     let top = ay - 30 + idx * STACK_OFFSET;
     const h = e.offsetHeight || 300;
-    top = Math.max(10, Math.min(top, vh - h - 10));
+    top = Math.max(10, Math.min(top, vh - h - TRAIL_RESERVE));
     e.style.left = left + 'px';
     e.style.top = top + 'px';
   }

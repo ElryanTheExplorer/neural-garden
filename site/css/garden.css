@@ -49,7 +49,7 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: normal
 #trail { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; padding: 6px 14px; font-size: 13px;
   color: var(--muted); display: flex; align-items: flex-end; gap: 16px; background: rgba(10, 14, 20, 0.92);
   border-top: 1px solid var(--border); }
-.trail-rows { flex: 1; min-width: 0; max-height: 30vh; overflow: auto; }
+.trail-rows { flex: 1; min-width: 0; max-height: 100px; overflow: auto; }
 .trail-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; width: max-content; padding: 2px 0; }
 .trail-arrow, .trail-fork { color: var(--muted); }
 .trail-dot { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; border-radius: 4px;
