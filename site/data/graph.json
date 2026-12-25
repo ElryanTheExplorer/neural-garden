@@ -1,0 +1,195 @@
+{
+ "nodes": [
+  {
+   "id": "n0",
+   "title": "Note 0",
+   "tags": [
+    "test"
+   ],
+   "slug": "n0",
+   "excerpt": "",
+   "content": "",
+   "neuronType": "pyramidal"
+  },
+  {
+   "id": "n1",
+   "title": "Note 1",
+   "tags": [
+    "test"
+   ],
+   "slug": "n1",
+   "excerpt": "",
+   "content": "",
+   "neuronType": "purkinje"
+  },
+  {
+   "id": "n2",
+   "title": "Note 2",
+   "tags": [
+    "test"
+   ],
+   "slug": "n2",
+   "excerpt": "",
+   "content": "",
+   "neuronType": "stellate"
+  },
+  {
+   "id": "n3",
+   "title": "Note 3",
+   "tags": [
+    "test"
+   ],
+   "slug": "n3",
+   "excerpt": "",
+   "content": "",
+   "neuronType": "basket"
+  },
+  {
+   "id": "n4",
+   "title": "Note 4",
+   "tags": [
+    "test"
+   ],
+   "slug": "n4",
+   "excerpt": "",
+   "content": "",
+   "neuronType": "sensory"
+  },
+  {
+   "id": "n5",
+   "title": "Note 5",
+   "tags": [
+    "test"
+   ],
+   "slug": "n5",
+   "excerpt": "",
+   "content": "",
+   "neuronType": "motor"
+  },
+  {
+   "id": "n6",
+   "title": "Note 6",
+   "tags": [
+    "test"
+   ],
+   "slug": "n6",
+   "excerpt": "",
+   "content": "",
+   "neuronType": "granule"
+  },
+  {
+   "id": "n7",
+   "title": "Note 7",
+   "tags": [
+    "test"
+   ],
+   "slug": "n7",
+   "excerpt": "",
+   "content": "",
+   "neuronType": "pyramidal"
+  },
+  {
+   "id": "n8",
+   "title": "Note 8",
+   "tags": [
+    "test"
+   ],
+   "slug": "n8",
+   "excerpt": "",
+   "content": "",
+   "neuronType": "purkinje"
+  },
+  {
+   "id": "n9",
+   "title": "Note 9",
+   "tags": [
+    "test"
+   ],
+   "slug": "n9",
+   "excerpt": "",
+   "content": "",
+   "neuronType": "stellate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "n0",
+   "target": "n3",
+   "type": "excitatory"
+  },
+  {
+   "source": "n0",
+   "target": "n4",
+   "type": "excitatory"
+  },
+  {
+   "source": "n0",
+   "target": "n6",
+   "type": "inhibitory"
+  },
+  {
+   "source": "n1",
+   "target": "n5",
+   "type": "modulatory"
+  },
+  {
+   "source": "n1",
+   "target": "n6",
+   "type": "excitatory"
+  },
+  {
+   "source": "n1",
+   "target": "n9",
+   "type": "excitatory"
+  },
+  {
+   "source": "n2",
+   "target": "n1",
+   "type": "inhibitory"
+  },
+  {
+   "source": "n2",
+   "target": "n4",
+   "type": "modulatory"
+  },
+  {
+   "source": "n3",
+   "target": "n2",
+   "type": "excitatory"
+  },
+  {
+   "source": "n3",
+   "target": "n4",
+   "type": "excitatory"
+  },
+  {
+   "source": "n5",
+   "target": "n4",
+   "type": "inhibitory"
+  },
+  {
+   "source": "n6",
+   "target": "n8",
+   "type": "modulatory"
+  },
+  {
+   "source": "n7",
+   "target": "n2",
+   "type": "excitatory"
+  },
+  {
+   "source": "n8",
+   "target": "n4",
+   "type": "excitatory"
+  },
+  {
+   "source": "n8",
+   "target": "n9",
+   "type": "inhibitory"
+  }
+ ],
+ "meta": {
+  "nodeCount": 10,
+  "edgeCount": 15
+ }
+}
