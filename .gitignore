@@ -3,3 +3,4 @@ __pycache__/
 site/data/graph-private.json
 node_modules/
 .wrangler/
+site/data/graph.json

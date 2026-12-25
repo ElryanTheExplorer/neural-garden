@@ -102,7 +102,8 @@ export class PanelManager {
 
   _openByNode(target, from) {
     this._linkFrom = from.nodeId || null;
-    try { this.openPanel(target, from.anchorX + 300, from.anchorY); } finally { this._linkFrom = null; }
+    try { const r = from.element && from.element.getBoundingClientRect();
+      this.openPanel(target, r ? r.right : from.anchorX + 300, from.anchorY); } finally { this._linkFrom = null; }
   }
 
   _neighbors(node) {
@@ -217,6 +218,7 @@ export class PanelManager {
 
   _drawTethers() {
     this.svg.replaceChildren();
+    this.root.appendChild(this.svg); // keep tethers painted above panels
     for (const p of this.panels.values()) {
       const r = p.element.getBoundingClientRect();
       const x2 = p.side === 'right' ? r.left : r.right;

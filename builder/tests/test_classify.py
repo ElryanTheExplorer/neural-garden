@@ -39,10 +39,17 @@ def test_stellate_requires_shared_top_level_tag():
 
 
 def test_classification_order_first_match_wins():
-    """warning_hub is a high-betweenness hub with an inhibitory edge: basket beats pyramidal."""
-    g = make_classified_graph()
-    node = get(g, "warning_hub")
-    assert node["metrics"]["betweenness"] > 0 and node["neuronType"] == "basket"
+    """A top-15% betweenness hub (pyramidal-eligible, rule 5) with an inhibitory edge is basket (rule 1)."""
+    def run(kind):
+        nodes = [mk(i) for i in ("hub", "a", "b", "c", "d", "e")]
+        edges = [E("hub", "a", kind), E("hub", "b"), E("hub", "c"), E("hub", "d"), E("hub", "e")]
+        return get(classify_neurons(compute_metrics(graph(nodes, edges))), "hub")
+
+    control = run("excitatory")
+    assert control["neuronType"] == "pyramidal"  # without the inhibitory edge, rule 5 matches
+    hub = run("inhibitory")
+    assert hub["metrics"]["betweenness"] == control["metrics"]["betweenness"] > 0
+    assert hub["neuronType"] == "basket" and "rule 1" in hub["classificationReason"]
 
 
 def test_default_is_granule():

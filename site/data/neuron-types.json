@@ -20,10 +20,10 @@
     "classificationRule": "Fan-in ratio >= 3.0 and at least 5 incoming links (an integrator of many sources)."
   },
   "stellate": {
-    "name": "Stellate Cell",
-    "description": "A small interneuron with a roughly star-shaped arrangement of short, radiating dendrites and a local axon. It stays inside its own neighbourhood, wiring tightly connected local groups.",
-    "layer": "Cerebellar molecular layer / cortical layer IV (spiny stellate)",
-    "neurotransmitter": "GABA (inhibitory) in cerebellum; glutamate (excitatory) for cortical spiny stellate",
+    "name": "Spiny Stellate Cell",
+    "description": "A small excitatory interneuron of cortical layer IV with a star-shaped arrangement of short, spiny dendrites and a local axon. It receives thalamic input and relays it to neighbouring cortical cells, wiring tightly connected local groups.",
+    "layer": "Cortical layer IV",
+    "neurotransmitter": "Glutamate (excitatory)",
     "firingPattern": "Regular or fast spiking, local",
     "synapticInputs": "~1,000-5,000",
     "color": "#7eb8a0",

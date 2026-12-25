@@ -71,12 +71,21 @@ def _clustering(ids, nbrs):
     return out
 
 
+def _ordinal(n: int) -> str:
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
 def compute_metrics(graph: dict) -> dict:
     """Add node["metrics"] = {inDegree, outDegree, betweenness, clustering, fanRatio}. Mutates and returns graph."""
     ids, nbrs, in_deg, out_deg = _structure(graph)
     bc, cc = _betweenness(ids, nbrs), _clustering(ids, nbrs)
+    order = sorted(ids, key=lambda i: (-bc[i], i))
+    total = len(order)
+    rank = {i: f"{_ordinal(r)} of {total}" for r, i in enumerate(order, 1)}
     for n in graph["nodes"]:
         i = n["id"]
+        n["rank"] = rank[i]
         n["metrics"] = {
             "inDegree": in_deg[i],
             "outDegree": out_deg[i],

@@ -49,7 +49,14 @@ def tags_of(fm: dict) -> list:
 
 
 def as_list_(v):
-    return [v] if isinstance(v, str) else list(v)
+    if v is None:
+        return []
+    if isinstance(v, str):
+        return [v]
+    try:
+        return list(v)
+    except TypeError:
+        return [str(v)]
 
 
 def edge_type(src_tags, dst_tags) -> str:
