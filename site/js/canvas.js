@@ -13,11 +13,13 @@ const TYPE_COLORS = {
 };
 const DEFAULT_COLOR = '#9a9a9a';
 const EDGE_COLORS = {
-  excitatory: [150, 170, 200], inhibitory: [191, 90, 122], modulatory: [201, 168, 74],
+  excitatory: [214, 219, 228], inhibitory: [214, 69, 69], modulatory: [201, 168, 74],
 };
+const EDGE_ALPHA = { excitatory: 0.22, inhibitory: 0.5, modulatory: 0.45 }; // idle alpha per edge type
 
 export class Canvas {
-  constructor(container) {
+  constructor(container, renderer = null) {
+    this.renderer = renderer; // NeuronRenderer (sprites); circles are the fallback
     this.container = container;
     this.canvas = container.querySelector('canvas') || document.createElement('canvas');
     if (!this.canvas.parentNode) container.appendChild(this.canvas);
@@ -49,6 +51,12 @@ export class Canvas {
   // ---- public API -------------------------------------------------------
   onNodeHover(cb) { this.hoverCb = cb || (() => {}); }
   onNodeClick(cb) { this.clickCb = cb || (() => {}); }
+
+  /** Neighbour nodes of a node (for tooltips). */
+  neighborsOf(node) {
+    const ids = this.neighbors.get(node.id);
+    return ids ? this.nodes.filter((n) => ids.has(n.id)) : [];
+  }
 
   /** Centre the view on graph-space point (x, y). */
   panTo(x, y) {
@@ -91,8 +99,17 @@ export class Canvas {
       this.neighbors.get(e.target).add(e.source);
     }
     for (const n of nodes) {
-      n._r = 6 + Math.min(this.neighbors.get(n.id).size, 12) * 0.6;
-      n._color = TYPE_COLORS[n.neuronType] || DEFAULT_COLOR;
+      n._deg = this.neighbors.get(n.id).size;
+      n._inDeg = 0;
+      n._color = (this.renderer && this.renderer.colorFor(n.neuronType)) || TYPE_COLORS[n.neuronType] || DEFAULT_COLOR;
+    }
+    for (const e of this.edges) {
+      const t = nodes.find((n) => n.id === e.target);
+      if (t) t._inDeg++;
+    }
+    if (this.renderer) this.renderer.setGraph(nodes);
+    for (const n of nodes) {
+      n._r = this.renderer ? this.renderer.sizeFor(n) * 0.45 : 6 + Math.min(n._deg, 12) * 0.6;
     }
     this.hovered = null;
     this.treeDirty = true;
@@ -103,7 +120,7 @@ export class Canvas {
       .force('center', forceCenter(0, 0))
       .force('charge', forceManyBody().strength(-80))
       .force('link', forceLink(this.edges).id((d) => d.id).distance(100))
-      .force('collide', forceCollide(20))
+      .force('collide', forceCollide(30))
       .on('tick', () => { this.treeDirty = true; this.dirty = true; });
   }
 
@@ -240,8 +257,11 @@ export class Canvas {
       if (typeof s !== 'object') continue; // links not resolved yet
       const lit = hov && (s === hov || d === hov);
       const rgb = EDGE_COLORS[e.type] || EDGE_COLORS.excitatory;
-      const a = hov ? (lit ? 0.9 : 0.06) : 0.3;
+      const a = hov ? (lit ? 0.9 : 0.05) : (EDGE_ALPHA[e.type] ?? EDGE_ALPHA.excitatory);
       ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+      const px = 1 / t.k; // one screen pixel in graph units
+      ctx.lineCap = e.type === 'modulatory' ? 'round' : 'butt';
+      ctx.setLineDash(e.type === 'inhibitory' ? [6 * px, 4 * px] : e.type === 'modulatory' ? [0.1 * px, 4 * px] : []);
       const mx = (s.x + d.x) / 2, my = (s.y + d.y) / 2;
       const dx = d.x - s.x, dy = d.y - s.y;
       const off = (((e._i * 37) % 11) - 5) * 0.03; // small deterministic bow
@@ -250,12 +270,15 @@ export class Canvas {
       ctx.quadraticCurveTo(mx - dy * off, my + dx * off, d.x, d.y);
       ctx.stroke();
     }
+    ctx.setLineDash([]);
+    ctx.lineCap = 'butt';
 
     // nodes
     for (const n of this.nodes) {
       const isHov = n === hov;
       const dim = hov && !isHov && !near.has(n.id);
       ctx.globalAlpha = dim ? 0.25 : 1;
+      if (this.renderer && this.renderer.drawNode(ctx, n, n.x, n.y, t.k, isHov)) continue;
       ctx.fillStyle = n._color;
       ctx.beginPath();
       ctx.arc(n.x, n.y, n._r * (isHov ? 1.3 : 1), 0, Math.PI * 2);
