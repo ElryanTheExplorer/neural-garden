@@ -1,3 +1,5 @@
 __pycache__/
 .pytest_cache/
 site/data/graph-private.json
+node_modules/
+.wrangler/

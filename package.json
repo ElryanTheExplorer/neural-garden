@@ -1,0 +1,12 @@
+{
+  "name": "neural-garden",
+  "private": true,
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "build": "cd builder && python3 build.py --vault '/media/elryan/The Arxives/Private/Documents/Zettelkasten' --site elryan --out ../site/data/graph.json --publish-py '/media/elryan/The Arxives/Private/Documents/Zettelkasten/.publish/publish.py'",
+    "deploy": "npm run build && npx wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

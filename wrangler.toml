@@ -1,0 +1,6 @@
+name = "neural-garden"
+compatibility_date = "2026-12-24"
+
+# Pure static site: no Worker script, assets served from ./site
+[assets]
+directory = "./site"
