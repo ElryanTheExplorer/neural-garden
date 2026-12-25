@@ -1,6 +1,7 @@
 import { Canvas } from './canvas.js';
 import { NeuronRenderer } from './neurons.js';
 import { Tooltip } from './tooltip.js';
+import { PanelManager } from './panels.js';
 
 async function main() {
   const container = document.getElementById('garden-container');
@@ -31,8 +32,18 @@ async function main() {
     if (node) tooltip.show(node, mouse.x, mouse.y, canvas.neighborsOf(node));
     else tooltip.hide();
   });
-  // Placeholder handler; Tasks 6-7 replace this.
-  canvas.onNodeClick((node) => console.log('click', node.id, node.title));
+  const panels = new PanelManager(document.getElementById('panels'), {
+    graph: { nodes: canvas.nodes, edges: canvas.edges },
+    colorFor: (n) => n._color,
+  });
+  canvas.onNodeClick((node) => {
+    tooltip.hide();
+    const [sx, sy] = canvas.toScreen(node);
+    panels.openPanel(node, sx, sy);
+  });
+  canvas.onEmptyClick(() => panels.closeAll());
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') panels.closeAll(); });
+  window.panels = panels; // debugging handle
   window.garden = canvas; // debugging handle
 }
 main();

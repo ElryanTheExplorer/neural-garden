@@ -38,6 +38,7 @@ export class Canvas {
     this.hovered = null;
     this.hoverCb = () => {};
     this.clickCb = () => {};
+    this.emptyClickCb = () => {};
     this.drag = null;
     this.dirty = true;
     this.w = 0; this.h = 0; this.dpr = 1;
@@ -51,6 +52,8 @@ export class Canvas {
   // ---- public API -------------------------------------------------------
   onNodeHover(cb) { this.hoverCb = cb || (() => {}); }
   onNodeClick(cb) { this.clickCb = cb || (() => {}); }
+  /** Called when empty canvas is clicked (not a drag, not a node). */
+  onEmptyClick(cb) { this.emptyClickCb = cb || (() => {}); }
 
   /** Neighbour nodes of a node (for tooltips). */
   neighborsOf(node) {
@@ -138,6 +141,9 @@ export class Canvas {
     }
   }
 
+  /** Screen (container) coordinates of a node. */
+  toScreen(node) { return [node.x * this.t.k + this.t.x, node.y * this.t.k + this.t.y]; }
+
   _toGraph(sx, sy) { return [(sx - this.t.x) / this.t.k, (sy - this.t.y) / this.t.k]; }
 
   _resize() {
@@ -184,7 +190,7 @@ export class Canvas {
       if (!d.moved && e.button === 0 && e.target === c) {
         const p = this._mouse(e);
         const n = this._hit(p.x, p.y);
-        if (n) this.clickCb(n);
+        if (n) this.clickCb(n); else this.emptyClickCb();
       }
     });
     c.addEventListener('mouseleave', () => { if (!this.drag) this._setHover(null); });

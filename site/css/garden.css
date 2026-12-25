@@ -20,10 +20,32 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: normal
 #tooltip[hidden] { display: none; }
 #tooltip .tt-title { font-family: Georgia, serif; font-size: 15px; }
 #tooltip .tt-type { color: var(--muted); font-size: 12px; margin-top: 2px; }
-#panels { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); z-index: 10;
-  background: var(--panel); border-left: 1px solid var(--border); overflow-y: auto; padding: 20px;
-  transform: translateX(100%); transition: transform .25s ease; }
-#panels.open { transform: none; }
+#panels { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+#panels .tether { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#panels .tether line { stroke: rgba(214, 219, 228, 0.5); stroke-width: 1; stroke-dasharray: 4 4; }
+.panel { position: absolute; display: flex; width: 700px; max-width: calc(100vw - 20px); pointer-events: auto;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.panel-close { position: absolute; top: 4px; right: 8px; background: none; border: 0; color: var(--muted);
+  font-size: 20px; line-height: 1; cursor: pointer; }
+.panel-close:hover { color: var(--fg); }
+.panel-left, .panel-right { flex: 0 0 150px; padding: 12px; overflow-y: auto; max-height: min(60vh, 520px); color: var(--muted); }
+.panel-left { border-right: 1px solid var(--border); }
+.panel-right { border-left: 1px solid var(--border); }
+.panel-center { flex: 1; min-width: 0; padding: 12px 16px; overflow-y: auto; max-height: min(60vh, 520px); line-height: 1.55; }
+.panel h4 { margin: 10px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.panel h4:first-child { margin-top: 0; }
+.panel-crumb { color: var(--muted); font-size: 12px; margin-bottom: 4px; padding-right: 20px; }
+.panel-title { font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: normal; margin: 0 0 10px; }
+.panel a { color: #8fb4e8; cursor: pointer; text-decoration: none; overflow-wrap: anywhere; }
+.panel a:hover { text-decoration: underline; }
+.panel ul { padding-left: 18px; margin: 6px 0; }
+.panel code { background: #151b26; padding: 1px 5px; border-radius: 3px; }
+.panel-center h1, .panel-center h2, .panel-center h3 { margin: 14px 0 6px; }
+.panel-center p { margin: 0 0 10px; }
+.panel .nb-list { list-style: none; padding: 0; margin: 6px 0; }
+.panel .nb-list li { margin: 2px 0; }
+.panel .nb-mini { display: block; margin: 0 auto 6px; }
 #trail { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 8px 14px; font-size: 13px;
   color: var(--muted); pointer-events: none; }
 #trail:empty { display: none; }
