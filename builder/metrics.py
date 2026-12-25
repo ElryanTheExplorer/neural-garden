@@ -85,12 +85,12 @@ def compute_metrics(graph: dict) -> dict:
     rank = {i: f"{_ordinal(r)} of {total}" for r, i in enumerate(order, 1)}
     for n in graph["nodes"]:
         i = n["id"]
-        n["rank"] = rank[i]
         n["metrics"] = {
             "inDegree": in_deg[i],
             "outDegree": out_deg[i],
             "betweenness": round(bc[i], 6),
             "clustering": round(cc[i], 6),
             "fanRatio": in_deg[i] / max(out_deg[i], 1),
+            "rank": rank[i],
         }
     return graph
