@@ -96,3 +96,7 @@ Each node:
 ```
 
 Machine-readable for future AI/LLM integration — feed the graph to Claude, local models, etc.
+
+## License
+
+GPL-3.0-or-later. See `LICENSE` and `COPYRIGHT.md`. The bundled d3 files keep their ISC license.
